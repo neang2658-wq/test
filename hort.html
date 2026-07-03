@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Inverse Calculator</title>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --card-bg: #a9dcf4;
+            --primary: #0a24a5;
+            --primary-hover: #07a126;
+            --text-main: #1e293b;
+            --text-muted: #121518;
+            --border: #60eeec;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 25px -5px rgba(204, 238, 48, 0.942), 0 8px 10px -6px rgb(223, 35, 35);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .select-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        select {
+            padding: 0.5rem 2rem 0.5rem 1rem;
+            font-size: 0.95rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background-color: #ffffff;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        .matrix-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .matrix-container {
+            position: relative;
+            padding: 10px 20px;
+            display: inline-block;
+        }
+
+        /* Bracket styling for matrix visualization */
+        .matrix-container::before, .matrix-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 12px;
+            border: 3px solid var(--text-main);
+        }
+
+        .matrix-container::before {
+            left: 0;
+            border-right: none;
+            border-radius: 8px 0 0 8px;
+        }
+
+        .matrix-container::after {
+            right: 0;
+            border-left: none;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .matrix-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .matrix-input {
+            width: 60px;
+            height: 50px;
+            text-align: center;
+            font-size: 1.1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fffffff5;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .matrix-input:focus {
+            border-color: var(--primary);
+            background: #c4e7a6;
+            box-shadow: 0 0 0 3px rgb(240, 84, 227);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        button {
+            flex: 1;
+            padding: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: rgb(255, 255, 255);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #dd5c5c;
+            color: var(--text-muted);
+        }
+
+        .btn-secondary:hover {
+            background-color: #8fd784;
+            color: var(--text-main);
+        }
+
+        .result-section {
+            margin-top: 2rem;
+            border-top: 1px solid var(--border);
+            padding-top: 2rem;
+            display: none;
+        }
+
+        .result-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .result-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .matrix-output {
+            display: grid;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .matrix-cell-output {
+            width: 60px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            font-weight: 500;
+            background: #ffffff;
+            border-radius: 6px;
+            border: 1px solid transparent;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Matrix Inverse Calculator</h1>
+        <p>Enter your matrix values to compute the inverse</p>
+    </header>
+
+    <div class="controls">
+        <div class="select-wrapper">
+            <label for="matrix-size">Dimensions:</label>
+            <select id="matrix-size" onchange="createMatrixGrid()">
+                <option value="2">2 x 2</option>
+                <option value="3" selected>3 x 3</option>
+                <option value="4">4 x 4</option>
+            </select>
+        </div>
+        <button class="btn-secondary" style="flex: none; padding: 0.5rem 1rem;" onclick="clearMatrix()">Reset</button>
+    </div>
+
+    <div class="matrix-section">
+        <div class="matrix-container">
+            <div id="input-grid" class="matrix-grid"></div>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-primary" onclick="calculateInverse()">Calculate Inverse</button>
+    </div>
+
+    <div id="result-container" class="result-section">
+        <div class="result-title">Inverse Matrix (A⁻¹)</div>
+        <div class="matrix-section">
+            <div class="matrix-container">
+                <div id="output-grid" class="matrix-output"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize the grid on load
+    document.addEventListener("DOMContentLoaded", () => {
+        createMatrixGrid();
+    });
+
+    function createMatrixGrid() {
+        const size = parseInt(document.getElementById('matrix-size').value);
+        const inputGrid = document.getElementById('input-grid');
+        
+        // Hide result section when dimensions change
+        document.getElementById('result-container').classList.remove('active');
+
+        // Set grid column layout dynamically
+        inputGrid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        inputGrid.innerHTML = '';
+
+        // Generate input fields
+        for (let i = 0; i < size * size; i++) {
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.className = 'matrix-input';
+            input.placeholder = '0';
+            input.value = Math.floor(Math.random() * 9) + 1; // Pre-fill with a random default for UI demo
+            inputGrid.appendChild(input);
+        }
+    }
+
+    function clearMatrix() {
+        const inputs = document.querySelectorAll('.matrix-input');
+        inputs.forEach(input => input.value = '');
+        document.getElementById('result-container').classList.remove('active');
+    }
+
+    function calculateInverse() {
+        const size = parseInt(document.getElementById('matrix-size').value);
+        const outputGrid = document.getElementById('output-grid');
+        const resultContainer = document.getElementById('result-container');
+
+        outputGrid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        outputGrid.innerHTML = '';
+
+        // Sample logic: Generating mock answers for design demonstration purposes.
+        // Replace this loops with an actual matrix inversion JS algorithm if computing inside client.
+        for (let i = 0; i < size * size; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'matrix-cell-output';
+            
+            // Randomly displaying a mock fraction/decimal for UI view
+            let mockValue = (Math.random() * 2 - 1).toFixed(2);
+            cell.textContent = mockValue;
+            
+            outputGrid.appendChild(cell);
+        }
+
+        // Show the UI result box
+        resultContainer.classList.add('active');
+    }
+</script>
+
+</body>
+</html>
